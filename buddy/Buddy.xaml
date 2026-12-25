@@ -1,0 +1,399 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Murmur buddy"
+        Width="128" Height="192"
+        WindowStyle="None" AllowsTransparency="True" Background="{x:Null}"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        ShowActivated="False" WindowStartupLocation="Manual"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Segoe UI">
+  <Window.Resources>
+    <Style x:Key="LinkButton" TargetType="Button">
+      <Setter Property="Foreground" Value="#625E76"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+              </Border>
+              <Border x:Name="FocusRing" Margin="-3" CornerRadius="13" BorderThickness="3" BorderBrush="#7459D5" Visibility="Collapsed" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="#EFEDF8"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="#E1DEEE"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PrimaryButton" TargetType="Button">
+      <Setter Property="Height" Value="44"/>
+      <Setter Property="Foreground" Value="#ffffff"/>
+      <Setter Property="Background" Value="#5639BD"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="11" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+              </Border>
+              <Border x:Name="FocusRing" Margin="-4" CornerRadius="14" BorderThickness="3" BorderBrush="#7459D5" Visibility="Collapsed" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="#462DA3"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bg" Property="Background" Value="#3D2690"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Bg" Property="Background" Value="#706887"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <DataTemplate x:Key="VoiceSettingsView">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="22,18,22,20" TextBlock.Foreground="#25213D" TextBlock.FontSize="14">
+          <TextBlock Text="OpenRouter" FontSize="21" FontWeight="SemiBold"/>
+          <TextBlock Margin="0,4,0,14" TextWrapping="Wrap" Foreground="#625E76" Text="Stop &amp; analyze sends your recording to OpenRouter and the selected model provider."/>
+          <Label Target="{Binding ElementName=KeyBox}" Content="API _key" Padding="0,4"/>
+          <PasswordBox x:Name="KeyBox" AutomationProperties.Name="OpenRouter API key" Padding="8" FontSize="14"/>
+          <TextBlock x:Name="KeyHint" Margin="0,4,0,10" Foreground="#625E76" TextWrapping="Wrap"/>
+          <Label Target="{Binding ElementName=ModelBox}" Content="_Model ID (must accept audio)" Padding="0,4"/>
+          <TextBox x:Name="ModelBox" AutomationProperties.Name="Audio model ID" Padding="8" FontSize="14"/>
+          <TextBlock x:Name="SettingsStatus" TextWrapping="Wrap" Foreground="#992045" Margin="0,8,0,8"/>
+          <DockPanel>
+            <Button x:Name="ClearKey" Style="{StaticResource LinkButton}" Content="Clear key" Foreground="#992045"/>
+            <Button x:Name="SaveKey" DockPanel.Dock="Right" Width="100" Style="{StaticResource PrimaryButton}" Content="Save" IsDefault="True"/>
+            <Button x:Name="CloseSettings" HorizontalAlignment="Right" Margin="0,0,12,0" Style="{StaticResource LinkButton}" Content="Close" IsCancel="True"/>
+          </DockPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </DataTemplate>
+  </Window.Resources>
+  <Grid x:Name="Root" Background="{x:Null}">
+    <Image x:Name="Stardust" Width="128" Height="192" Stretch="Fill"
+           IsHitTestVisible="False" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+    <Button x:Name="BuddyButton" Width="104" Height="104"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
+            Background="{x:Null}" BorderThickness="0" Padding="0"
+            Cursor="Hand" Focusable="True" FocusVisualStyle="{x:Null}"
+            AutomationProperties.AutomationId="BuddyButton"
+            AutomationProperties.Name="Murmur buddy"
+            AutomationProperties.HelpText="Opens your task calendar.">
+      <Button.Template>
+        <ControlTemplate TargetType="Button">
+          <Canvas Width="128" Height="128" Margin="-12">
+            <Image x:Name="Moonberry" Width="128" Height="128" Stretch="Fill"
+                   RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+            <Path x:Name="BuddyFocusRing" Visibility="Collapsed" IsHitTestVisible="False"
+                  RenderOptions.EdgeMode="Aliased" Fill="#7550D2"
+                  Data="M4,20 V4 H20 V8 H8 V20 Z M108,4 H124 V20 H120 V8 H108 Z
+                        M4,108 H8 V120 H20 V124 H4 Z M108,120 H120 V108 H124 V124 H108 Z"/>
+          </Canvas>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="BuddyFocusRing" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Button.Template>
+    </Button>
+    <Border x:Name="RecordingBadge" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,3"
+            Background="#B41438" BorderBrush="White" BorderThickness="2" CornerRadius="10" Padding="6,1" AutomationProperties.Name="Recording">
+      <TextBlock Text="&#x25CF; REC" Foreground="White" FontWeight="Bold" FontSize="11"/>
+    </Border>
+    <Popup x:Name="BubblePopup" AllowsTransparency="True" StaysOpen="True" PopupAnimation="None" Focusable="False">
+      <!-- A transparent, hit-through surface lets the cloud move without moving
+           the native popup window ahead of WPF's rendered content. -->
+      <Canvas x:Name="PopupStage">
+      <Grid x:Name="BubbleRoot" Width="698" Focusable="True" Background="Transparent" TextElement.Foreground="{DynamicResource PopupInk}" TextElement.FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display">
+        <Grid.Resources>
+          <Style x:Key="PlayingCard" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+              <Setter.Value><ControlTemplate TargetType="Button"><ContentPresenter/></ControlTemplate></Setter.Value>
+            </Setter>
+          </Style>
+          <!-- Keep the visible pill small, but make the entire 44 DIP row clickable. -->
+          <Style x:Key="QueueAction" TargetType="Button">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="#FFDC8C"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DayFocus}"/>
+            <Setter Property="Foreground" Value="#31233E"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                  <Grid Background="Transparent">
+                    <Border x:Name="Pill" Background="{TemplateBinding Background}" CornerRadius="7" Height="34">
+                      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border x:Name="Ring" BorderThickness="2" CornerRadius="10" Height="42" Margin="-4,0"/>
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="Opacity" Value="0.89"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Pill" Property="Opacity" Value="0.78"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+          <Style x:Key="DayButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                  <Grid>
+                    <ContentPresenter/>
+                    <Border x:Name="Cue" CornerRadius="10" BorderThickness="2" IsHitTestVisible="False"/>
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cue" Property="Background" Value="{DynamicResource DayHover}"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Cue" Property="Background" Value="{DynamicResource DayPress}"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Cue" Property="BorderBrush" Value="{DynamicResource DayFocus}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+          <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource LinkButton}">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource PopupMuted}"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                  <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverFill}"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource FocusInk}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Grid.Resources>
+        <!-- Keep the fluffy silhouette separate from the type so only the sky stretches. -->
+        <Grid x:Name="Cloud" Margin="20,20,20,48">
+          <Canvas x:Name="Sky" IsHitTestVisible="False">
+          <Canvas.Effect>
+            <DropShadowEffect Color="#160E2B" ShadowDepth="4" BlurRadius="19" Direction="270" Opacity="0.24" RenderingBias="Quality"/>
+          </Canvas.Effect>
+          <Image x:Name="CloudPixels" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"
+                 Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Canvas}}"
+                 Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Canvas}}"/>
+          </Canvas>
+          <Image x:Name="Bloom" IsHitTestVisible="False" Visibility="Collapsed" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+          <Canvas x:Name="CloudStars" HorizontalAlignment="Center" Width="62" Height="24" VerticalAlignment="Top" Margin="0,15,0,0" IsHitTestVisible="False">
+            <Path Fill="{DynamicResource GoldStar}" Data="M 28,0 h4 v6 h4 v3 h5 v4 h-5 v3 h-4 v6 h-4 v-6 h-4 v-3 h-5 v-4 h5 v-3 h4 Z"/>
+            <Path Fill="{DynamicResource SmallStars}" Data="M 4,12 h3 v4 h4 v3 h-4 v4 h-3 v-4 h-4 v-3 h4 Z M 51,4 h3 v4 h4 v3 h-4 v4 h-3 v-4 h-4 v-3 h4 Z"/>
+          </Canvas>
+          <Grid x:Name="CardFrame" Margin="63,43,63,43">
+            <!-- Measure the live card at its final width, independently of the animated frame. -->
+            <Canvas>
+            <Border x:Name="BubbleCard" Padding="7,0" Background="Transparent">
+            <Grid>
+            <Viewbox x:Name="GamePage" Visibility="Collapsed" Stretch="Uniform" MaxHeight="374">
+              <Grid Width="510" Height="322">
+                <Button x:Name="BackFromCards" Style="{StaticResource Quiet}" HorizontalAlignment="Left" VerticalAlignment="Top" Height="44" Padding="10,2" AutomationProperties.Name="Back to calendar" AutomationProperties.AutomationId="BackFromCards">
+                  <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72B;" Margin="0,2,8,0"/><TextBlock Text="Back"/></StackPanel>
+                </Button>
+                <Button x:Name="CardThemeToggle" Style="{StaticResource Quiet}" HorizontalAlignment="Right" VerticalAlignment="Top" Width="40" Height="44" FontFamily="Segoe MDL2 Assets" FontSize="17" AutomationProperties.AutomationId="CardThemeToggle"/>
+                <Image x:Name="CardHeading" Width="180" Height="24" VerticalAlignment="Top" Margin="0,11,0,0" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                <Canvas x:Name="CardTable" Width="510" Height="230" VerticalAlignment="Top" Margin="0,44,0,0"/>
+                <StackPanel x:Name="ClearDeck" VerticalAlignment="Center" Visibility="Collapsed">
+                  <Image x:Name="EmptyBuddy" Width="52" Height="48" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                  <TextBlock Text="A clear sky" HorizontalAlignment="Center" FontSize="19" FontWeight="SemiBold" Margin="0,13,0,4"/>
+                  <TextBlock Text="No tasks due in the next two weeks." Foreground="{DynamicResource EmptyInk}" HorizontalAlignment="Center" FontSize="15"/>
+                </StackPanel>
+                <TextBlock x:Name="CardHint" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,14" FontSize="15" Foreground="{DynamicResource CardHintInk}"/>
+                <StackPanel x:Name="CardActions" HorizontalAlignment="Center" VerticalAlignment="Bottom" Orientation="Horizontal" Visibility="Collapsed">
+                  <Button x:Name="PickAgain" Style="{StaticResource Quiet}" FontSize="15" Width="116" Height="44" Content="Pick again" AutomationProperties.AutomationId="PickAgain"/>
+                  <Button x:Name="StartCard" Style="{StaticResource Quiet}" Height="44" Margin="10,0,0,0" AutomationProperties.Name="I'll start this" AutomationProperties.AutomationId="StartCard">
+                    <Border Background="#FFDA86" Padding="18,8" CornerRadius="5"><TextBlock Foreground="#302344" FontSize="15" Text="I'll start this"/></Border>
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Viewbox>
+            <DockPanel x:Name="CalendarPage">
+              <Grid x:Name="DateHeader" DockPanel.Dock="Top" Margin="7,3,7,12" Visibility="Collapsed">
+                <Button x:Name="BackToWeek" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Height="44" Padding="12,2" Background="{DynamicResource ControlFill}" Foreground="{DynamicResource PopupInk}" FontSize="14" AutomationProperties.Name="Back to week" AutomationProperties.AutomationId="BackToWeek">
+                  <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72B;" VerticalAlignment="Center" Margin="0,0,9,0"/><TextBlock Text="Back to week"/></StackPanel>
+                </Button>
+                <TextBlock x:Name="DateTitle" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="21" FontWeight="SemiBold" AutomationProperties.AutomationId="DateTitle"/>
+                <TextBlock x:Name="DateCount" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource PopupMuted}" FontSize="14"/>
+              </Grid>
+            <ScrollViewer x:Name="CheckInScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+              <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar">
+                  <Setter Property="Width" Value="16"/>
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                          <Border Background="{DynamicResource ControlFill}" Margin="5,0" CornerRadius="3"/>
+                          <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+                            <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                              <Thumb MinHeight="24" Cursor="Hand">
+                                <Thumb.Template>
+                                  <ControlTemplate TargetType="Thumb">
+                                    <Grid Background="Transparent"><Border Margin="5,0" Background="{DynamicResource ScrollThumb}" CornerRadius="3"/></Grid>
+                                  </ControlTemplate>
+                                </Thumb.Template>
+                              </Thumb>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                          </Track>
+                        </Grid>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </ScrollViewer.Resources>
+              <StackPanel Margin="4,3">
+                <StackPanel x:Name="WeekPage">
+                <Grid x:Name="WeekNavigation" Margin="3,0,3,7">
+                  <Button x:Name="PrevWeek" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Width="44" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="16" AutomationProperties.Name="Previous week" ToolTip="Previous week"/>
+                  <Button x:Name="WeekTitle" Style="{StaticResource Quiet}" HorizontalAlignment="Center" Foreground="{DynamicResource PopupInk}" FontSize="16" FontWeight="Normal">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="WeekCaption"/>
+                      <Path x:Name="WeekIcon" Width="14" Height="14" Stroke="{DynamicResource PopupAccent}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="NextWeek" Style="{StaticResource Quiet}" HorizontalAlignment="Right" Width="44" Content="&#xE72A;" FontFamily="Segoe MDL2 Assets" FontSize="16" AutomationProperties.Name="Next week" ToolTip="Next week"/>
+                </Grid>
+                <GroupBox x:Name="TaskBanner" AutomationProperties.AutomationId="TaskBanner" Visibility="Collapsed"
+                          Margin="3,0,3,16" Focusable="False">
+                  <GroupBox.Template><ControlTemplate TargetType="GroupBox"><ContentPresenter/></ControlTemplate></GroupBox.Template>
+                  <Border Background="{DynamicResource QueueFill}" BorderBrush="{DynamicResource QueueEdge}" BorderThickness="1" CornerRadius="10">
+                    <StackPanel>
+                      <Border Background="#FFDC8C" CornerRadius="9,9,0,0" Padding="14,0,10,0" Height="46">
+                        <DockPanel>
+                          <Button x:Name="CancelCurrentTask" AutomationProperties.AutomationId="CancelCurrentTask" DockPanel.Dock="Right"
+                                  Style="{StaticResource QueueAction}" Width="84" Background="#39294C" BorderBrush="#39294C" Foreground="#FFF8EF" Margin="10,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                              <Path Stroke="#FFF8EF" StrokeThickness="1.5" Data="M1,1 L11,11 M11,1 L1,11" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                              <TextBlock Text="Cancel"/>
+                            </StackPanel>
+                          </Button>
+                          <Path Fill="#693C17" VerticalAlignment="Center" Margin="0,0,6,0" Data="M7,0h2v4h2v2h2v1h3v2h-3v1h-2v2H9v4H7v-4H5v-2H3V9H0V7h3V6h2V4h2Z"/>
+                          <TextBlock Text="Doing now" FontSize="14" FontWeight="SemiBold" Foreground="#693C17" VerticalAlignment="Center"/>
+                          <Border Width="1" Background="#AE733F" Height="20" Margin="12,0"/>
+                          <TextBlock x:Name="CurrentTaskTitle" AutomationProperties.AutomationId="CurrentTaskTitle" VerticalAlignment="Center"
+                                     FontWeight="Normal" Foreground="#31233E" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                      </Border>
+                      <DockPanel Height="31" Margin="14,0">
+                        <TextBlock x:Name="QueueCount" AutomationProperties.AutomationId="QueueCount" FontWeight="SemiBold"
+                                   FontSize="13" Foreground="{DynamicResource QueueAccent}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <Grid x:Name="QueueItems"/>
+                      </DockPanel>
+                    </StackPanel>
+                  </Border>
+                </GroupBox>
+                <UniformGrid x:Name="Week" Rows="1" Columns="7" Background="Transparent"/>
+                <StackPanel x:Name="Agenda" Margin="5,6,5,6"/>
+                </StackPanel>
+                <StackPanel x:Name="DateTasks" Margin="3,0,3,6" Visibility="Collapsed"/>
+                <TextBlock x:Name="ReminderText" Margin="4,5,4,8" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Visibility="Collapsed" Text="A gentle reminder to take a breath."/>
+                <Border x:Name="VoicePanel" Background="{DynamicResource TileFill}" CornerRadius="13" Padding="12,8" Margin="0,3,0,8" Visibility="Collapsed">
+                  <StackPanel TextBlock.FontSize="13" TextBlock.Foreground="{DynamicResource PopupInk}">
+                    <TextBlock x:Name="VoiceStatus" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="MicStatus" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource VoiceInk}"/>
+                    <TextBlock x:Name="VoiceNotice" TextWrapping="Wrap" Foreground="{DynamicResource VoiceInk}"/>
+                    <Border x:Name="FeedbackCard" Margin="0,4,0,0" Visibility="Collapsed">
+                      <TextBlock x:Name="FeedbackText" TextWrapping="Wrap"/>
+                    </Border>
+                  </StackPanel>
+                </Border>
+                <Border x:Name="WeekFooter" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DayLine}" Padding="0,4,0,0">
+                  <DockPanel>
+                    <Button x:Name="ExitButton" DockPanel.Dock="Right" MinWidth="44" Style="{StaticResource Quiet}" Content="Exit" ToolTip="Exit buddy" AutomationProperties.Name="Exit buddy" AutomationProperties.AutomationId="ExitButton"/>
+                    <Button x:Name="ThemeToggle" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Width="40" FontFamily="Segoe MDL2 Assets" FontSize="17" AutomationProperties.AutomationId="ThemeToggle"/>
+                    <StackPanel x:Name="VoiceActions" DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Center">
+                      <Button x:Name="RecordButton" Style="{StaticResource Quiet}" MinWidth="44" AutomationProperties.AutomationId="RecordButton"/>
+                      <Button x:Name="DiscardButton" Style="{StaticResource Quiet}" Foreground="{DynamicResource DiscardInk}" Content="Discard" AutomationProperties.Name="Discard recording" AutomationProperties.AutomationId="DiscardButton" Visibility="Collapsed"/>
+                    </StackPanel>
+                    <DockPanel>
+                      <Button x:Name="RemindButton" DockPanel.Dock="Right" Width="44" Style="{StaticResource Quiet}" FontFamily="Segoe MDL2 Assets" FontSize="16" AutomationProperties.AutomationId="RemindButton"/>
+                      <Button x:Name="PickACardButton" DockPanel.Dock="Right" Foreground="{DynamicResource PopupAccent}" ToolTip="Pick a card" AutomationProperties.Name="Pick a card" AutomationProperties.AutomationId="PickACardButton">
+                        <Button.Style>
+                          <Style TargetType="Button" BasedOn="{StaticResource Quiet}">
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Visibility, ElementName=DiscardButton}" Value="Visible"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                              <DataTrigger Binding="{Binding IsEnabled, ElementName=RecordButton}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                          <Grid Width="20" Height="20" Margin="0,0,6,0">
+                            <Path Data="M1,4 L10,2 13,16 4,18 Z" Stroke="{DynamicResource PopupAccent}" StrokeThickness="1.4"/>
+                            <Path Data="M8,2 L18,4 16,18 6,16 Z" Stroke="{DynamicResource PopupAccent}" Fill="{DynamicResource MiniCardFill}" StrokeThickness="1.4"/>
+                            <Path Data="M11,7 h2 v2 h2 v2 h-2 v2 h-2 v-2 h-2 v-2 h2 Z" Fill="{DynamicResource GoldStar}"/>
+                          </Grid>
+                          <TextBlock Text="Pick a card" VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </Button>
+                      <Button x:Name="DashboardButton" HorizontalAlignment="Left" Style="{StaticResource Quiet}" Foreground="{DynamicResource PopupAccent}" AutomationProperties.AutomationId="DashboardButton" AutomationProperties.Name="Open dashboard">
+                        <StackPanel Orientation="Horizontal"><TextBlock x:Name="DashboardLabel" TextTrimming="CharacterEllipsis" Text="Open dashboard"/><TextBlock Margin="6,1,0,0" FontFamily="Segoe MDL2 Assets" FontSize="13" Text="&#xE8A7;"/></StackPanel>
+                      </Button>
+                    </DockPanel>
+                  </DockPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+            </DockPanel>
+            </Grid>
+            </Border>
+            <Image x:Name="PreviousCard" IsHitTestVisible="False" Stretch="Fill" Visibility="Collapsed" RenderOptions.BitmapScalingMode="LowQuality"/>
+            </Canvas>
+          </Grid>
+        </Grid>
+        <Canvas x:Name="Thought" HorizontalAlignment="Left" Width="42" Height="42" VerticalAlignment="Bottom" Margin="0,0,0,6" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
+          <Image x:Name="ThoughtPixels" Width="42" Height="39" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+        </Canvas>
+      </Grid>
+      </Canvas>
+    </Popup>
+  </Grid>
+</Window>

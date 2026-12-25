@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 96" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fffaff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <g id="cloud">
+      <path fill="#fffaff" d="M0 22v-5h4v-4h5v-2h7V6h5V3h5V0h16v2h6v4h4v5h3V9h10v2h5v4h4v4h7v3z"/>
+      <path fill="#ffdce8" d="M0 22v-2h7v-3h11v-3h6v-2h7v4h8v2h5v-4h6v-1h9v2h5v4h7v3z"/>
+      <path fill="url(#dither)" d="M9 19h42v3H9z"/>
+    </g>
+    <path id="spark" d="M4 0h2v3h1v1h3v2H7v1H6v3H4V7H3V6H0V4h3V3h1z"/>
+    <g id="star"><use href="#spark" fill="#a45356" transform="translate(-1 -1) scale(1.4)"/><use href="#spark" fill="#ffd568" transform="translate(1 1)"/><path fill="#fffaff" d="M5 4h2v2H5z"/></g>
+  </defs>
+  <g opacity=".65"><use href="#cloud" transform="translate(53 45) scale(.7)"/><use href="#cloud" transform="translate(246 24) scale(.78)"/></g>
+  <use href="#cloud" x="12" y="84"/><use href="#cloud" x="69" y="72"/><use href="#cloud" x="134" y="82"/><use href="#cloud" x="199" y="74"/><use href="#cloud" x="231" y="60"/>
+  <path fill="#ead6ff" d="M75 96v-3h16v-3h8v-5h6v-4h6v-2h14v3h6v3h5v5h10v-2h10v-3h16v2h8v4h19v-4h8v-2h6v-4h11v-2h8v2h9v4h6v3h8v-5h6v-4h8v-6h12v22z"/>
+  <path fill="url(#dither)" d="M96 96v-4h13v-4h16v5h31v-4h15v4h40v-4h34v6h18v-8h17v9z"/>
+  <g fill="#fffaff"><use href="#spark" x="61" y="18"/><use href="#spark" x="145" y="48"/><use href="#spark" x="218" y="13"/><use href="#spark" x="245" y="46"/>
+    <path d="M45 69h2v2h-2zM93 28h2v2h-2zM133 16h2v2h-2zM166 7h2v2h-2zM118 61h2v2h-2zM226 53h2v2h-2zM256 15h2v2h-2zM202 70h2v2h-2z"/>
+  </g>
+  <use href="#star" x="133" y="23"/><use href="#star" x="226" y="34"/><use href="#star" transform="translate(142 65) scale(.65)"/>
+</svg>
