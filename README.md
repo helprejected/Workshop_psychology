@@ -4,7 +4,7 @@ A small, PC-only prototype for turning spoken notes into a clear, prioritized to
 
 **This is the interface demo.** Live microphone recording and audio upload are the next add-on. Everything else is interactive and uses sample notes.
 
-![Murmur interface](preview.png)
+![Murmur interface](previewneat.png)
 
 ## Run it
 
